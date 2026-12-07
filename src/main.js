@@ -1,4 +1,5 @@
 import './style.css';
+import { projects } from './projects.js';
 
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const menuToggle = $('#menu-toggle');
@@ -68,3 +69,25 @@ form?.addEventListener('submit', event => {
   status.classList.remove('form-error', 'form-success');
   window.location.href = mailto;
 });
+
+// Render projects from src/projects.js
+const grid = $('#project-grid');
+if (grid) {
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  if (!projects.length) {
+    grid.innerHTML = '<p class="project-empty">New projects are on the way. In the meantime, explore my GitHub profile.</p>';
+  } else {
+    grid.innerHTML = projects.map((p, i) => {
+      const host = (() => { try { return new URL(p.url).hostname; } catch { return p.url; } })();
+      const tags = (p.tags || []).map(t => `<span>${esc(t)}</span>`).join('');
+      return `<a class="project-card reveal" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">
+        <div class="skill-card-head"><span class="card-kicker">PROJECT / ${String(i + 1).padStart(2, '0')}</span><span class="skill-symbol" aria-hidden="true">↗</span></div>
+        <h3>${esc(p.title || host)}</h3>
+        ${p.description ? `<p>${esc(p.description)}</p>` : ''}
+        ${tags ? `<div class="tag-list">${tags}</div>` : ''}
+        <span class="project-host">${esc(host)}</span>
+      </a>`;
+    }).join('');
+    grid.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  }
+}
